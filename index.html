@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oblique Projectile Motion Simulator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: top;
+            min-height: 100vh;
+            margin: 0;
+            padding: 40px;
+            box-sizing: border-box;
+        }
+        .quiz-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            width: 750px;
+            padding: 28px;
+            box-sizing: border-box;
+        }
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+            margin-top: 0;
+            margin-bottom: 16px;
+        }
+        .score-row {
+            display: flex;
+            justify-content: space-around;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 16px;
+        }
+        .correct { color: #2ecc71; }
+        .incorrect { color: #e74c3c; }
+        .graphic-container {
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 16px;
+            position: relative;
+            background-color: #fff;
+            margin-bottom: 20px;
+        }
+        .id-badge {
+            position: absolute;
+            top: 8px;
+            right: 12px;
+            font-size: 11px;
+            color: #aaa;
+            font-family: monospace;
+        }
+        .diagram {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .parameters-box {
+            background-color: #f0f4f8;
+            border-radius: 8px;
+            padding: 14px 20px;
+            margin-bottom: 16px;
+        }
+        .param-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            row-gap: 10px;
+            font-weight: bold;
+            font-size: 1em;
+        }
+        .p-left { color: #333; }
+        .p-right { color: #2ecc71; text-align: right; }
+        .p-blue-right { color: #2980b9; text-align: right; }
+        .instruction-banner {
+            background-color: #ffe6dc;
+            color: #e65c00;
+            text-align: center;
+            padding: 8px;
+            border-radius: 20px;
+            font-size: 0.95em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .inputs-container {
+            margin-top: 10px;
+        }
+        .input-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            font-weight: bold;
+        }
+        .input-group label {
+            width: 50%;
+            font-size: 1em;
+        }
+        .label-green { color: #2ecc71; }
+        .label-purple { color: #8e44ad; }
+        .label-blue { color: #2980b9; }
+        .input-wrapper {
+            width: 50%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .input-group input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1em;
+            box-sizing: border-box;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .deg-btn {
+            background-color: #7f8c8d;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            width: 34px;
+            height: 34px;
+            font-size: 1.1em;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .deg-btn:hover { background-color: #616a6b; }
+        .feedback-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            background-color: transparent;
+            flex-shrink: 0;
+        }
+        .dot-correct { background-color: #2ecc71; }
+        .dot-incorrect { background-color: #e74c3c; }
+        .dot-syntax { 
+            background-color: #e67e22; 
+            box-shadow: 0 0 8px #e67e22;
+        }
+        .dot-warning {
+            background-color: #f1c40f;
+            box-shadow: 0 0 8px #f1c40f;
+        }
+        .button-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-submit { background-color: #3498db; color: white; }
+        .btn-submit:hover { background-color: #2980b9; }
+        .btn-reset { background-color: #e67e22; color: white; }
+        .btn-reset:hover { background-color: #d35400; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-card">
+    <h2>Oblique Projectile Simulator</h2>
+    
+    <div class="score-row">
+        <span class="correct">Correct: <span id="correct-count">0</span></span>
+        <span class="incorrect">Incorrect: <span id="incorrect-count">0</span></span>
+    </div>
+
+    <div class="graphic-container">
+        <span class="id-badge">ID: <span id="sim-id">---------</span></span>
+        <svg class="diagram" viewBox="0 0 450 180">
+            <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#e74c3c" />
+                </marker>
+            </defs>
+
+            <!-- Sky Background -->
+            <rect x="0" y="0" width="450" height="150" fill="#ecf0f1" rx="4"/>
+            <!-- Ground Line -->
+            <line x1="0" y1="150" x2="450" y2="150" stroke="#7f8c8d" stroke-width="4"/>
+            <rect x="0" y="152" width="450" height="28" fill="#bdc3c7"/>
+
+            <!-- Parabolic Trajectory Path -->
+            <path id="svg-path" d="M 40 150 Q 225 30 410 150" fill="none" stroke="#e74c3c" stroke-width="2" stroke-dasharray="5,5" marker-mid="url(#arrow)" marker-end="url(#arrow)"/>
+        </svg>
+    </div>
+
+    <div class="parameters-box">
+        <div class="param-grid">
+            <span class="p-left">g = -9.81 m/s²</span>
+            <span class="p-right" id="param-1">--</span>
+            <span class="p-left" id="param-2">--</span>
+            <span class="p-blue-right" id="param-3">--</span>
+        </div>
+    </div>
+
+    <div class="instruction-banner">
+        Round time to 1 decimal place. Round all other answers to the nearest whole number.
+    </div>
+
+    <div class="inputs-container">
+          <div class="input-group">
+              <label id="label-1" class="label-green" for="input-1">Step 1:</label>
+              <div class="input-wrapper">
+                  <input type="text" id="input-1" placeholder="">
+                  <span class="feedback-dot" id="dot-1"></span>
+              </div>
+          </div>
+          <div class="input-group">
+              <label id="label-2" class="label-purple" for="input-2">Step 2:</label>
+              <div class="input-wrapper">
+                  <input type="text" id="input-2" placeholder="">
+                  <span class="feedback-dot" id="dot-2"></span>
+              </div>
+          </div>
+          <div class="input-group">
+              <label id="label-3" class="label-blue" for="input-3">Step 3:</label>
+              <div class="input-wrapper">
+                  <input type="text" id="input-3" placeholder="">
+                  <button class="deg-btn" id="deg-btn-3" onclick="insertDegree('input-3')" title="Insert degree symbol">°</button>
+                  <span class="feedback-dot" id="dot-3"></span>
+              </div>
+          </div>
+    </div>
+
+    <div class="button-row">
+        <button class="btn btn-submit" onclick="checkAnswers()">Submit Answer</button>
+        <button class="btn btn-reset" onclick="generateNewProblem()">Next/Reset Scenario</button>
+    </div>
+</div>
+
+<script>
+    let correctTotal = 0;
+    let incorrectTotal = 0;
+    let currentScenario = 1;
+    
+    let targets = {
+        ans1: { exact: 0, roundedBuild: 0, unit: "", isTime: false },
+        ans2: { exact: 0, roundedBuild: 0, unit: "", isTime: false },
+        ans3: { exact: 0, roundedBuild: 0, roundedBuild2: 0, unit: "", isTime: false }
+    };
+
+    const G_MAG = 9.81;
+
+    function insertDegree(inputId) {
+        const input = document.getElementById(inputId);
+        input.value += "°";
+        input.focus();
+    }
+
+    function generateId() {
+        const now = new Date();
+        const fullYearString = String(now.getFullYear());
+        const yearDigit = fullYearString.charAt(fullYearString.length - 1);
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        const randomDigits = String(Math.floor(1000 + Math.random() * 9000));
+        return `${yearDigit}${month}${day}${randomDigits}`;
+    }
+
+    function generateNewProblem() {
+        const submitBtn = document.querySelector(".btn-submit");
+        submitBtn.innerText = "Submit Answer";
+        submitBtn.style.backgroundColor = "#3498db"; 
+        document.getElementById("deg-btn-3").style.display = "none";
+
+        for (let i = 1; i <= 3; i++) {
+            let inputEl = document.getElementById(`input-${i}`);
+            let dotEl = document.getElementById(`dot-${i}`);
+            inputEl.disabled = false;
+            inputEl.value = "";
+            inputEl.style.backgroundColor = "#fff";
+            inputEl.onclick = null;
+            dotEl.className = "feedback-dot";
+        }
+
+        document.getElementById("sim-id").innerText = generateId();
+        currentScenario = Math.floor(Math.random() * 3) + 1;
+
+        let t = 0, launchSpeed = 0, angleDeg = 0, angleRad = 0;
+        let v_ix = 0, v_iy = 0, dx = 0, maxH = 0, t_half = 0;
+
+        while (t < 4.0) {
+            launchSpeed = Math.floor(Math.random() * 25) + 25; 
+            angleDeg = Math.floor(Math.random() * 35) + 25;    
+            angleRad = (angleDeg * Math.PI) / 180;
+            v_iy = launchSpeed * Math.sin(angleRad);
+            t = (2 * v_iy) / G_MAG;
+        }
+        
+        v_ix = launchSpeed * Math.cos(angleRad);
+        dx = v_ix * t;
+        t_half = v_iy / G_MAG;
+        maxH = (v_iy * v_iy) / (2 * G_MAG);
+
+        if (currentScenario === 1) {
+            setupScenarioOne(angleDeg, launchSpeed, v_iy, t, dx, v_ix);
+        } else if (currentScenario === 2) {
+            setupScenarioTwo(angleDeg, launchSpeed, v_iy, t_half, maxH);
+        } else if (currentScenario === 3) {
+            setupScenarioThree(t, dx, v_iy, v_ix, angleDeg);
+        }
+
+        updateSVGGraphic(angleDeg, dx);
+    }
+
+    function setupScenarioOne(angle, speed, trueViy, trueT, trueDx, trueVix) {
+        document.getElementById("param-1").innerText = `Launch Angle = ${Math.round(angle)}°`;
+        document.getElementById("param-2").innerText = `Launch Speed = ${Math.round(speed)} m/s`;
+        document.getElementById("param-3").innerText = `Find the values listed below`;
+
+        document.getElementById("label-1").innerText = "Initial vertical velocity:";
+        document.getElementById("input-1").placeholder = "e.g. 24 m/s";
+        document.getElementById("label-2").innerText = "Time of flight:";
+        document.getElementById("input-2").placeholder = "e.g. 4.9 s";
+        document.getElementById("label-3").innerText = "Range:";
+        document.getElementById("input-3").placeholder = "e.g. 120 m";
+
+        let roundViy = Math.round(trueViy);
+        let exactT = parseFloat(trueT.toFixed(1));
+        let buildT = parseFloat(((2 * roundViy) / G_MAG).toFixed(1));
+
+        targets.ans1 = { exact: roundViy, roundedBuild: roundViy, unit: "m/s", isTime: false };
+        targets.ans2 = { exact: exactT, roundedBuild: buildT, unit: "s", isTime: true };
+        targets.ans3 = { 
+            exact: Math.round(trueDx), 
+            roundedBuild: Math.round(trueVix * exactT), 
+            roundedBuild2: Math.round(trueVix * buildT), 
+            unit: "m", 
+            isTime: false 
+        };
+    }
+
+    function setupScenarioTwo(angle, speed, trueViy, trueThalf, trueMaxH) {
+        document.getElementById("param-1").innerText = `Launch Angle = ${Math.round(angle)}°`;
+        document.getElementById("param-2").innerText = `Launch Speed = ${Math.round(speed)} m/s`;
+        document.getElementById("param-3").innerText = `Find the values listed below`;
+
+        document.getElementById("label-1").innerText = "Initial vertical velocity:";
+        document.getElementById("input-1").placeholder = "e.g. 32 m/s";
+        document.getElementById("label-2").innerText = "Time to reach max height:";
+        document.getElementById("input-2").placeholder = "e.g. 2.5 s";
+        document.getElementById("label-3").innerText = "Maximum height:";
+        document.getElementById("input-3").placeholder = "e.g. 45 m";
+
+        let roundViy = Math.round(trueViy);
+        let exactThalf = parseFloat(trueThalf.toFixed(1));
+        let buildThalf = parseFloat((roundViy / G_MAG).toFixed(1));
+
+        targets.ans1 = { exact: roundViy, roundedBuild: roundViy, unit: "m/s", isTime: false };
+        targets.ans2 = { exact: exactThalf, roundedBuild: buildThalf, unit: "s", isTime: true };
+        targets.ans3 = { 
+            exact: Math.round(trueMaxH), 
+            roundedBuild: Math.round(0.5 * G_MAG * Math.pow(exactThalf, 2)), 
+            roundedBuild2: Math.round(0.5 * G_MAG * Math.pow(buildThalf, 2)), 
+            unit: "m", 
+            isTime: false 
+        };
+    }
+
+    function setupScenarioThree(trueT, trueDx, trueViy, trueVix, angle) {
+        document.getElementById("deg-btn-3").style.display = "flex";
+
+        // Ensures whole number times display with .0 explicitly
+        let displayT = trueT.toFixed(1);
+        let displayDx = Math.round(trueDx);
+
+        document.getElementById("param-1").innerText = `Time of Flight = ${displayT} s`;
+        document.getElementById("param-2").innerText = `Range = ${displayDx} m`;
+        document.getElementById("param-3").innerText = `Find the values listed below`;
+
+        document.getElementById("label-1").innerText = "Initial vertical velocity:";
+        document.getElementById("input-1").placeholder = "e.g. 20 m/s";
+        document.getElementById("label-2").innerText = "Horizontal velocity:";
+        document.getElementById("input-2").placeholder = "e.g. 15 m/s";
+        document.getElementById("label-3").innerText = "Launch angle:";
+        document.getElementById("input-3").placeholder = "e.g. 45°";
+
+        let parsedT = parseFloat(displayT);
+        let buildViy = Math.round((G_MAG * parsedT) / 2);
+        let buildVix = Math.round(displayDx / parsedT);
+
+        targets.ans1 = { exact: Math.round(trueViy), roundedBuild: buildViy, unit: "m/s", isTime: false };
+        targets.ans2 = { exact: Math.round(trueVix), roundedBuild: buildVix, unit: "m/s", isTime: false };
+        targets.ans3 = { 
+            exact: Math.round(angle), 
+            roundedBuild: Math.round((Math.atan2(buildViy, buildVix) * 180) / Math.PI), 
+            unit: "°", 
+            isTime: false 
+        };
+    }
+
+    function updateSVGGraphic(angle, dx) {
+        let targetX = 100 + (dx * 1.5);
+        if (targetX > 430) targetX = 430;
+
+        let rad = (angle * Math.PI) / 180;
+        let peakX = (40 + targetX) / 2;
+        let peakY = 150 - (Math.tan(rad) * (targetX - 40)) / 2;
+        if (peakY < 10) peakY = 10;
+
+        document.getElementById("svg-path").setAttribute("d", `M 40 150 Q ${peakX} ${peakY} ${targetX} 150`);
+    }
+
+    function parseStrictInput(val) {
+        let match = val.match(/^([+-]?\d+(?:\.\d+)?)\s([a-z\/°]+)$/);
+        if (!match) {
+            let degFallback = val.match(/^(\d+(?:\.\d+)?)(°)$/);
+            if (degFallback) {
+                return { num: parseFloat(degFallback[1]), unit: "°", raw: val };
+            }
+            return { num: NaN, unit: "BAD_NOTATION", raw: val };
+        }
+        return { num: parseFloat(match[1]), unit: match[2], raw: val };
+    }
+
+    function checkAnswers() {
+        const submitBtn = document.querySelector(".btn-submit");
+
+        if (submitBtn.innerText === "Next Problem") {
+            generateNewProblem();
+            return;
+        }
+
+        let inputs = [
+            parseStrictInput(document.getElementById("input-1").value),
+            parseStrictInput(document.getElementById("input-2").value),
+            parseStrictInput(document.getElementById("input-3").value)
+        ];
+
+        let targetArr = [targets.ans1, targets.ans2, targets.ans3];
+        let states = []; 
+        let hasMathError = false;
+        let hasSyntaxError = false;
+        let hasRoundingError = false;
+
+        for (let i = 0; i < 3; i++) {
+            let inp = inputs[i];
+            let tgt = targetArr[i];
+
+            if (inp.unit === "BAD_NOTATION" || inp.unit !== tgt.unit) {
+                states[i] = "syntax";
+                hasSyntaxError = true;
+                continue;
+            }
+
+            let isExactMath = false;
+            let isRoundedMath = false;
+
+            if (tgt.isTime) {
+                isExactMath = Math.abs(inp.num - tgt.exact) <= 0.05;
+                isRoundedMath = Math.abs(inp.num - tgt.roundedBuild) <= 0.05;
+            } else {
+                isExactMath = Math.abs(inp.num - tgt.exact) <= 1;
+                isRoundedMath = Math.abs(inp.num - tgt.roundedBuild) <= 1 || 
+                                (tgt.roundedBuild2 !== undefined && Math.abs(inp.num - tgt.roundedBuild2) <= 1);
+            }
+
+            if (isExactMath) {
+                states[i] = "correct";
+            } else if (isRoundedMath && !isExactMath) {
+                states[i] = "rounding";
+                hasRoundingError = true;
+            } else {
+                states[i] = "math";
+                hasMathError = true;
+            }
+        }
+
+        if (hasMathError) {
+            incorrectTotal++;
+            document.getElementById("incorrect-count").innerText = incorrectTotal;
+
+            for (let i = 0; i < 3; i++) {
+                let el = document.getElementById(`input-${i+1}`);
+                let dot = document.getElementById(`dot-${i+1}`);
+                el.disabled = true;
+
+                if (states[i] === "correct") {
+                    dot.className = "feedback-dot dot-correct";
+                } else {
+                    dot.className = "feedback-dot dot-incorrect";
+                    let cleanVal = el.value.split(" (")[0];
+                    let spacer = targetArr[i].unit === "°" ? "" : " ";
+                    
+                    // Format output dynamically to show .0 on target display if it is a time value
+                    let targetStringDisplay = targetArr[i].isTime ? targetArr[i].exact.toFixed(1) : targetArr[i].exact;
+                    el.value = `${cleanVal} (Expected: ${targetStringDisplay}${spacer}${targetArr[i].unit})`;
+                }
+            }
+            submitBtn.innerText = "Next Problem";
+            submitBtn.style.backgroundColor = "#e74c3c";
+
+        } else if (hasSyntaxError) {
+            for (let i = 0; i < 3; i++) {
+                let el = document.getElementById(`input-${i+1}`);
+                let dot = document.getElementById(`dot-${i+1}`);
+
+                if (states[i] === "correct") {
+                    el.disabled = true;
+                    dot.className = "feedback-dot dot-correct";
+                } else if (states[i] === "syntax") {
+                    dot.className = "feedback-dot dot-syntax"; 
+                    let cleanVal = el.value.split(" (")[0];
+                    let msg = targetArr[i].unit === "°" ? "Check unit symbol format!" : "Check spacing/lowercase unit!";
+                    el.value = `${cleanVal} (${msg})`;
+                    
+                    el.onclick = function() {
+                        if (this.value.includes("Check")) {
+                            this.value = this.value.split(" (")[0];
+                        }
+                    };
+                }
+            }
+        } else if (hasRoundingError) {
+            for (let i = 0; i < 3; i++) {
+                let el = document.getElementById(`input-${i+1}`);
+                let dot = document.getElementById(`dot-${i+1}`);
+
+                if (states[i] === "correct") {
+                    el.disabled = true;
+                    dot.className = "feedback-dot dot-correct";
+                } else if (states[i] === "rounding") {
+                    dot.className = "feedback-dot dot-warning";
+                    let cleanVal = el.value.split(" (")[0];
+                    el.value = `${cleanVal} (Don't use rounded values!)`;
+                    
+                    el.onclick = function() {
+                        if (this.value.includes("(Don't use rounded values!)")) {
+                            this.value = this.value.split(" (")[0];
+                        }
+                    };
+                }
+            }
+        } else {
+            correctTotal++;
+            document.getElementById("correct-count").innerText = correctTotal;
+
+            for (let i = 0; i < 3; i++) {
+                document.getElementById(`input-${i+1}`).disabled = true;
+                document.getElementById(`dot-${i+1}`).className = "feedback-dot dot-correct";
+            }
+            submitBtn.innerText = "Next Problem";
+            submitBtn.style.backgroundColor = "#2ecc71";
+        }
+    }
+
+    window.onload = generateNewProblem;
+</script>
+
+</body>
+</html>
